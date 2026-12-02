@@ -36,3 +36,15 @@ def test_strict(tmp_path):
 
 def test_missing_file(capsys):
     assert main(["/nonexistent/x.html"]) == 2
+
+
+def test_directory(tmp_path, capsys):
+    (tmp_path / "blog").mkdir()
+    (tmp_path / "index.html").write_text(GOOD)
+    (tmp_path / "blog" / "post.html").write_text(
+        '<script type="application/ld+json">{"@type":"Article"}</script>'
+    )
+    (tmp_path / "notes.txt").write_text("ignored")
+    assert main([str(tmp_path)]) == 1
+    out = capsys.readouterr().out
+    assert "post.html" in out and "index.html" in out and "notes.txt" not in out

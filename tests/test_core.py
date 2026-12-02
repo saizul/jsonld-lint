@@ -209,3 +209,18 @@ def test_top_level_array():
 def test_as_dict():
     d = lint_html(page({"@context": CTX, "@type": "Product"})).as_dict()
     assert d["blocks"] == 1 and d["errors"] >= 1
+
+
+def test_job_posting_rules():
+    job = {"@context": CTX, "@type": "JobPosting", "title": "Dev", "datePosted": "01-12-2026"}
+    m = " ".join(msgs(lint_blocks([json.dumps(job)])))
+    assert "requires description" in m and "requires hiringOrganization" in m and "ISO 8601" in m
+
+
+def test_recipe_and_course_rules():
+    r = lint_blocks([json.dumps({"@context": CTX, "@type": "Recipe", "name": "Khichuri"})])
+    assert any("requires image" in m for m in msgs(r))
+    c = lint_blocks(
+        [json.dumps({"@context": CTX, "@type": "Course", "name": "n8n basics", "description": "d"})]
+    )
+    assert c.errors == 0

@@ -42,8 +42,26 @@ RULES: dict[str, dict[str, tuple[str, ...]]] = {
         "recommended": ("description",),
     },
     "Service": {"required": ("name",), "recommended": ("provider", "areaServed")},
+    "Recipe": {
+        "required": ("name", "image"),
+        "recommended": ("recipeIngredient", "recipeInstructions", "author"),
+    },
+    "JobPosting": {
+        "required": ("title", "description", "datePosted", "hiringOrganization", "jobLocation"),
+        "recommended": ("validThrough", "employmentType", "baseSalary"),
+    },
+    "Course": {"required": ("name", "description"), "recommended": ("provider",)},
 }
-DATE_KEYS = ("datePublished", "dateModified", "startDate", "endDate", "uploadDate", "validFrom")
+DATE_KEYS = (
+    "datePublished",
+    "dateModified",
+    "startDate",
+    "endDate",
+    "uploadDate",
+    "validFrom",
+    "datePosted",
+    "validThrough",
+)
 URL_KEYS = ("url", "image", "logo", "item", "thumbnailUrl", "sameAs")
 _ISO_DATE = re.compile(
     r"^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$"

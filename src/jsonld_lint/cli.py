@@ -25,13 +25,24 @@ def _lint_path(path: str) -> Result:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="jsonld-lint", description="Lint JSON-LD structured data.")
     p.add_argument("--version", action="version", version=f"jsonld-lint {__version__}")
-    p.add_argument("files", nargs="+", help="HTML, .json or .jsonld files, or - for stdin (HTML)")
+    p.add_argument("files", nargs="+", help="HTML/.json/.jsonld files, directories, or - for stdin")
     p.add_argument("--json", action="store_true", help="JSON output")
     p.add_argument("--strict", action="store_true", help="fail on warnings too")
     p.add_argument("--require-block", action="store_true", help="fail when a page has no JSON-LD")
     args = p.parse_args(argv)
     results: dict[str, Result] = {}
+    files: list[str] = []
     for f in args.files:
+        p_ = Path(f)
+        if f != "-" and p_.is_dir():
+            files += [
+                str(x)
+                for x in sorted(p_.rglob("*"))
+                if x.suffix in (".html", ".htm", ".json", ".jsonld")
+            ]
+        else:
+            files.append(f)
+    for f in files:
         try:
             results[f] = _lint_path(f)
         except OSError as exc:
